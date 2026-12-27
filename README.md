@@ -1,140 +1,55 @@
 # HandWrite2Type
 
-HandWrite2Type is a comprehensive web application that enables generating personalized fonts from handwritten samples, converting documents between PDF and Word formats, and summarizing text documents. Built with ReactJS and Flask, it leverages image processing, contour detection, character recognition, and the FontForge library to generate TrueType fonts from handwritten samples. The document conversion module uses pdf2docx and tabula-py libraries for PDF-Word conversion and table extraction. The summarization feature, powered by the LaMini-Flan-T5-248M model, generates concise summaries of text documents through natural language processing techniques.
+HandWrite2Type turns a sheet of handwriting into a font. It was my B.Tech project.
 
-## Features
+**Part of the project is missing here.** The React frontend and a small Express backend are in this repo. The Python services that make the font, convert documents and write summaries are not.
 
-- **Font Generation from Handwritten Samples**: Generate custom TrueType fonts from handwritten character samples.
-- **Document Conversion**: Convert PDF documents to editable Word (DOCX) format while preserving formatting and layout.
-- **Table Extraction**: Extract tables from PDF documents for further processing or display.
-- **Text Summarization**: Generate concise summaries of text documents or PDFs using advanced natural language processing models.
-- **Font History and Management**: View, search, filter, and download previously generated fonts.
-- **Font Preview**: Preview generated fonts with customizable sample text.
+[![Demo of HandWrite2Type](Demo.gif)](https://youtu.be/4afRhcApeOw)
 
-## Technologies Used
+## What you can do
 
-**Frontend**
-- ReactJS
-- Tailwind CSS
+With only the code in this repo:
 
-**Backend**
-- Flask
-- OpenCV (image processing and contour detection)
-- FontForge (character recognition and font generation)
-- pdf2docx (PDF-to-Word conversion)
-- tabula-py (table extraction from PDFs)
-- Hugging Face Transformers (text summarization)
-- Spacy (text preprocessing and section identification)
+- Download a handwriting template as a PDF, in a digital or a printable version.
+- Upload a `.ttf` font to a font library with a name and a description.
+- Search the library by name or description.
+- Preview a saved font with your own text and download it.
 
-**Database**
-- MySQL
+With the Python services, which are not included:
 
-## Project Video
+- Upload a filled template and get a font back to preview and download.
+- Convert a PDF to a Word document, or get a summary of it.
 
-Explore the HandWrite2Type through this informative video hosted on YouTube:
+## How it works
 
-### Video: Key Feature Showcase
-[![Introduction to HandWrite2Type Key Features](Demo.gif)](https://youtu.be/4afRhcApeOw)
+- `Frontend/` is a React app styled with Tailwind CSS.
+- `Backend/` is an Express API on port 5005. It stores and returns fonts in a MySQL database.
+- The frontend calls the missing Python services at `127.0.0.1` on port 5000 (font), 5001 (PDF to Word) and 5002 (summary).
 
-## Installation
+API routes: `GET /api/fonts`, `GET /api/fonts/:fontId`, `POST /api/fonts/upload`.
 
-1. Clone the repository: `git clone https://github.com/your-username/HandWrite2Type.git`
-2. Install frontend dependencies: `cd frontend && npm install`
-3. Install backend dependencies: `cd backend && pip install -r requirements.txt`
-4. Set up the MySQL database and update the configuration file with your database credentials.
-5. Start the frontend development server: `cd frontend && npm start`
-6. Start the backend Flask server: `cd backend && flask run`
-7. Open your web browser and navigate to `http://localhost:3000` to access the HandWrite2Type application.
+## Run it
 
-## Automated Scripts
-  - Windows Batch Script
-    This script checks for the necessary installations and starts the backend and frontend.
-    ````bash
-    @echo off
-    REM Check if Node.js is installed
-    where node >nul 2>nul
-    if %errorlevel% neq 0 (
-    echo Node.js is not installed. Please install Node.js to run this script.
-    echo.
-    REM Pause to keep the command prompt open
-    pause
-    exit /b 1
-    )
-    echo Node.js is installed.
-    cls
-    
-    REM Check if MySQL is installed
-    where MySQL -u root -p >nul 2>nul
-    if %errorlevel% neq 0 (
-    echo MySQL is not installed. Please install MySQL to run this script.
-    echo.
-    REM Pause to keep the command prompt open
-    pause
-    exit /b 1
-    )
-    echo MySQL is installed.
-    cls
-    
-    REM Starting Ubuntu
-    call start cmd /k "ubuntu"
-    REM Pause to keep the command prompt open
-    echo Run StartBackend command in the new ubuntu terminal to start the backend APIs.
-    echo.
-    pause
-    
-    REM Start frontend in a new terminal
-    call start cmd /k "cd Frontend && npm start"
-    
-    REM Start backend in a new terminal
-    call start cmd /k "cd Backend && npm start"
-    echo Web app is running.
-    
-    REM Close the current terminal
-    exit
-    ````
+You need Node.js and MySQL. Create a database named `FontDatabase` with a table `Fonts` that has these columns: `font_id`, `font_name`, `description`, `font_file`, `upload_date`. `font_id` must auto increment, `font_file` must be a binary (BLOB) column and `upload_date` needs the current time as its default. There is no SQL script in the repo.
 
-  - Bash Script
-    This script starts the backend APIs.
-    ````bash
-    #!/bin/bash
-    # Start the first API
-    cd Api
-    gnome-terminal -- python font_generation_api.py
-    # Wait for font_generation_api.py to start
-    sleep 2
-    # Start the second API
-    gnome-terminal -- python pdf_processing_api.py
-    # Return to the source directory
-    cd ../
-    # Go to the Summarizer directory
-    cd Temp
-    # Activate the virtual environment
-    source env/bin/activate
-    # Run the Summarizer app
-    gnome-terminal -- python sum.py
-    # Inform that all APIs are running
-    echo "Backend is now running."
-    # Close this terminal
-    exit
-    ````
-## Project Structure
-  - Frontend: Contains the ReactJS code for the user interface.
-  - Backend: Contains the Flask APIs for font generation, document conversion, and text summarization.
-  - Api: Contains individual API scripts.
-  - Temp: Contains the summarizer script and virtual environment.
+The backend connects to MySQL on `localhost` as `root`. Set the password in the `DB_PASSWORD` environment variable in your shell. The backend does not read a `.env` file.
 
-## Credits
-  The following technologies and libraries were used in this project:
-  
-  - ReactJS: For building the frontend.
-  - Flask: For building the backend.
-  - FontForge: For generating TrueType fonts.
-  - pdf2docx: For converting PDF to DOCX.
-  - tabula-py: For extracting tables from PDFs.
-  - LaMini-Flan-T5-248M model: For text summarization.
-  - Spacy’s en_core_web_sm: For natural language processing.
-  - Gnome Terminal: For running backend scripts.
+```bash
+cd Backend
+npm install
+npm start
+```
 
-## Note
+```bash
+cd Frontend
+npm install
+npm start
+```
 
-  The API codes are not yet uploaded on this repository. 
+## What I would do next
+
+Add the Python services and a database script, and raise the upload size limit so that larger fonts can be saved.
+
+## Built with
+
+React, Express, MySQL and Tailwind CSS. The Python side used Flask, OpenCV, FontForge, pdf2docx, tabula-py, spaCy (`en_core_web_sm`) and the LaMini-Flan-T5-248M model.
